@@ -11,6 +11,7 @@ class Componente(models.Model):
     
     nome = models.CharField(max_length=100)
     descricao = models.TextField(blank=True)
+    imagem = models.ImageField(upload_to='componentes/', blank=True, null=True)
     
     # Adicionamos o MinValueValidator com a sua mensagem personalizada
     quantidade = models.IntegerField(

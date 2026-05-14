@@ -131,10 +131,10 @@
 
     <div class="container">
         <div class="card-form">
-            <h2 class="form-title">Adicionar Componente</h2>
-            <p class="form-subtitle">Preencha os dados abaixo para atualizar o inventário.</p>
+            <h2 class="form-title">Dados do Componente</h2>
+            <p class="form-subtitle">Preencha os dados abaixo e carregue uma imagem do item.</p>
             
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
                 
                 {% for field in form %}
@@ -142,7 +142,9 @@
                     <label class="form-label" for="{{ field.id_for_label }}">
                         {{ field.label }}
                     </label>
+                    
                     {{ field }}
+                    
                     {% if field.errors %}
                         {% for error in field.errors %}
                             <div class="error-msg">{{ error }}</div>
@@ -160,6 +162,5 @@
             </form>
         </div>
     </div>
-
 </body>
 </html>

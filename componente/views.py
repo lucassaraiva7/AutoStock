@@ -4,6 +4,7 @@ from django.db.models import Q  # Importante para fazer a busca em múltiplos ca
 from .models import Componente
 from .forms import ComponenteForm
 from categoria.models import Categoria  # Importamos para listar no select de filtros
+from django.views.generic import UpdateView 
 
 class ComponenteListView(ListView):
     model = Componente
@@ -46,4 +47,11 @@ class ComponenteCreateView(CreateView):
     model = Componente
     form_class = ComponenteForm
     template_name = 'componente/componente_form.html'
+    success_url = reverse_lazy('componente_list')
+    
+
+class ComponenteUpdateView(UpdateView):
+    model = Componente
+    form_class = ComponenteForm
+    template_name = 'componente/componente_form.html' # Usa o mesmo form do cadastro!
     success_url = reverse_lazy('componente_list')
