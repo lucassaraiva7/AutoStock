@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventário - AutoStock</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-green: #16a34a;
+            --primary-green-hover: #15803d;
+            --bg-light: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
+        
+        .navbar-saas { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }
+        .navbar-brand { font-weight: 700; color: var(--text-main) !important; }
+
+        .page-header { margin-top: 2rem; margin-bottom: 1.5rem; }
+        .page-title { font-weight: 700; font-size: 1.75rem; letter-spacing: -0.5px; }
+
+        /* Barra de Filtros */
+        .filter-bar {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px 12px 0 0;
+            border: 1px solid #e2e8f0;
+            border-bottom: none;
+        }
+
+        .form-control-saas, .form-select-saas {
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+            padding: 0.5rem 0.75rem;
+        }
+
+        .btn-green {
+            background: var(--primary-green);
+            color: white; border-radius: 8px; font-weight: 600; border: none;
+            padding: 0.5rem 1.25rem; transition: all 0.2s;
+        }
+        .btn-green:hover { background: var(--primary-green-hover); transform: translateY(-1px); color: white; }
+
+        /* Card e Tabela */
+        .card-inventory {
+            background: white; border-radius: 0 0 16px 16px;
+            border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background: #f8fafc; color: var(--text-muted); font-weight: 600;
+            font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em;
+            padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0;
+        }
+
+        .table tbody td { padding: 1rem 1.5rem; vertical-align: middle; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+        
+        .desc-text { color: var(--text-muted); font-size: 0.85rem; max-width: 250px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* Badges de Status SaaS */
+        .badge-saas { padding: 0.4em 0.7em; border-radius: 6px; font-weight: 600; font-size: 0.7rem; }
+        
+        .bg-success-soft { background: #dcfce7; color: #166534; } /* Verde - Normal */
+        .bg-warning-soft { background: #fef9c3; color: #854d0e; } /* Amarelo - Baixo */
+        .bg-danger-soft { background: #fee2e2; color: #991b1b; }  /* Vermelho - Esgotado */
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-saas">
+        <div class="container">
+            <a class="navbar-brand" href="#"><span style="color: var(--primary-green)">●</span> AutoStock</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">Inventário</h1>
+                <p class="text-muted mb-0">Gerencie e filtre os componentes do PET AutoNet</p>
+            </div>
+            <a href="{% url 'componente_create' %}" class="btn btn-green">+ Novo item</a>
+        </div>
+
+        <form method="GET" class="filter-bar d-flex gap-3 align-items-center">
+            <div style="flex-grow: 1;">
+                <input type="text" name="q" class="form-control form-control-saas" placeholder="Pesquisar por nome ou descrição..." value="{{ request.GET.q }}">
+            </div>
+            <div style="width: 200px;">
+                <select name="categoria" class="form-select form-select-saas">
+                    <option value="">Todas Categorias</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat.id }}" {% if request.GET.categoria == cat.id|stringformat:"i" %}selected{% endif %}>
+                            {{ cat.nome }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Filtrar</button>
+            {% if request.GET.q or request.GET.categoria %}
+                <a href="{% url 'componente_list' %}" class="btn btn-link btn-sm text-muted">Limpar</a>
+            {% endif %}
+        </form>
+
+        <div class="card-inventory">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Componente</th>
+                            <th>Descrição</th> 
+                            <th>Categoria</th>
+                            <th>Estoque</th>
+                            <th class="text-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in componentes %}
+                        <tr>
+                            <td><span class="fw-bold">{{ c.nome }}</span></td>
+                            <td><span class="desc-text" title="{{ c.descricao }}">{{ c.descricao|default:"---" }}</span></td>
+                            <td><span class="badge bg-light text-dark border">{{ c.categoria.nome }}</span></td>
+                            <td><span class="fw-medium">{{ c.quantidade }}</span> <small class="text-muted">unid.</small></td>
+                            <td class="text-end">
+                                {% if c.quantidade == 0 %}
+                                    <span class="badge-saas bg-danger-soft">Esgotado</span>
+                                {% elif c.quantidade <= c.estoque_minimo %}
+                                    <span class="badge-saas bg-warning-soft">Baixo Estoque</span>
+                                {% else %}
+                                    <span class="badge-saas bg-success-soft">Normal</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">Nenhum item encontrado com esses filtros.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
