@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'componente',
     'categoria',
     'usuarios',
+    'emprestimo',
 ]
 
 MIDDLEWARE = [

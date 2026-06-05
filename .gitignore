@@ -1,5 +1,15 @@
-venv/
-_pycache_
-*.pyc
+# Arquivos de mídia enviados por usuários
+media/
+media/*
+
+# Banco de dados local (opcional, mas altamente recomendado ignorar)
 db.sqlite3
-.env
+
+# Pastas de ambiente virtual
+virtual/
+venv/
+.venv/
+
+# Arquivos temporários do Python
+__pycache__/
+*.pyc
