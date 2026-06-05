@@ -1,253 +1,272 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Empréstimos - AutoStock</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --primary-green: #16a34a; --primary-green-hover: #15803d; --bg-light: #f8fafc; --text-main: #1e293b; --border-color: #e2e8f0; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
-        .navbar-saas { background: #fff; border-bottom: 1px solid var(--border-color); padding: 1rem 0; }
-        .navbar-brand { font-weight: 700; color: var(--text-main) !important; }
-        .card-saas { background: white; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 2rem; }
-        .nav-tabs .nav-link { color: #64748b; font-weight: 500; border: none; padding: 1rem 1.5rem; }
-        .nav-tabs .nav-link.active { color: var(--primary-green); font-weight: 600; border-bottom: 3px solid var(--primary-green); background: transparent; }
-        .btn-green { background: var(--primary-green); color: white; border-radius: 8px; font-weight: 600; border: none; transition: 0.2s; }
-        .btn-green:hover { background: var(--primary-green-hover); color: white; }
-        .form-control-saas, .form-select-saas { border-radius: 8px; border: 1px solid var(--border-color); padding: 0.6rem 0.8rem; }
-        
-        /* Modais e Badges Clicáveis */
-        .component-badge-link { cursor: pointer; transition: all 0.2s ease; }
-        .component-badge-link:hover { background-color: #f1f5f9 !important; border-color: var(--primary-green) !important; transform: scale(1.02); }
-        .modal-content { border-radius: 20px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-        .img-detail { width: 100%; height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 1.5rem; background: #f1f5f9; }
-        .badge-status-finish { background-color: #e2e8f0; color: #475569; font-weight: 600; font-size: 0.75rem; padding: 0.35rem 0.7rem; border-radius: 6px; }
-        
-        /* Alertas de Vencimento SaaS */
-        .badge-alert-danger { background-color: #fee2e2; color: #dc2626; border: 1px solid #fecaca; font-weight: 600; font-size: 0.7rem; padding: 0.25rem 0.5rem; border-radius: 6px; }
-        .badge-alert-info { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 600; font-size: 0.7rem; padding: 0.25rem 0.5rem; border-radius: 6px; }
-    </style>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <nav class="navbar navbar-saas">
-        <div class="container">
-            <a class="navbar-brand" href="{% url 'componente_list' %}"><span style="color: var(--primary-green)">●</span> AutoStock</a>
-        </div>
-    </nav>
+{% block title %}Painel de Empréstimos - AutoStock{% endblock %}
 
-    <div class="container my-5" style="max-width: 950px;">
-        
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show rounded-3" role="alert">
-                    {{ message }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            {% endfor %}
-        {% endif %}
+{% block extra_css %}
+<style>
+    /* Suas customizações originais aplicadas por cima do tema global */
+    .card-saas { background: white; border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); padding: 2rem; }
+    .nav-tabs .nav-link { color: #64748b; font-weight: 500; border: none; padding: 1rem 1.5rem; }
+    .nav-tabs .nav-link.active { color: var(--primary-green); font-weight: 600; border-bottom: 3px solid var(--primary-green); background: transparent; }
+    .btn-green { background: var(--primary-green); color: white; border-radius: 8px; font-weight: 600; border: none; transition: 0.2s; }
+    .btn-green:hover { background: var(--primary-green-hover); color: white; }
+    .form-control-saas, .form-select-saas { border-radius: 8px; border: 1px solid var(--border-color); padding: 0.6rem 0.8rem; }
+    
+    /* Modais e Badges Clicáveis */
+    .component-badge-link { cursor: pointer; transition: all 0.2s ease; }
+    .component-badge-link:hover { background-color: #f1f5f9 !important; border-color: var(--primary-green) !important; transform: scale(1.02); }
+    .modal-content { border-radius: 20px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .img-detail { width: 100%; height: 260px; object-fit: cover; border-radius: 12px; margin-bottom: 1.5rem; background: #f1f5f9; }
+    .badge-status-finish { background-color: #e2e8f0; color: #475569; font-weight: 600; font-size: 0.75rem; padding: 0.35rem 0.7rem; border-radius: 6px; }
+    
+    /* Alertas de Vencimento SaaS */
+    .badge-alert-danger { background-color: #fee2e2; color: #dc2626; border: 1px solid #fecaca; font-weight: 600; font-size: 0.7rem; padding: 0.25rem 0.5rem; border-radius: 6px; }
+    .badge-alert-info { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 600; font-size: 0.7rem; padding: 0.25rem 0.5rem; border-radius: 6px; }
+</style>
+{% endblock %}
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h1 class="fw-bold tracking-tight h2 mb-1">Módulo de Empréstimos</h1>
-                <p class="text-muted m-0">Controle completo de saídas, prazos de retorno e alertas.</p>
+{% block content %}
+<div class="fade-in">
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show rounded-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-        </div>
+        {% endfor %}
+    {% endif %}
 
-        <ul class="nav nav-tabs mb-4 border-bottom" id="tabsEmprestimo" role="tablist">
-            <li class="nav-item">
-                <button class="nav-link active" id="ativos-tab" data-bs-toggle="tab" data-bs-target="#ativos" type="button" role="tab">Empréstimos Ativos</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" id="novo-tab" data-bs-toggle="tab" data-bs-target="#novo" type="button" role="tab">Novo Empréstimo</button>
-            </li>
-            <li class="nav-item">
-                <button class="nav-link" id="historico-tab" data-bs-toggle="tab" data-bs-target="#historico" type="button" role="tab">Histórico de Empréstimos</button>
-            </li>
-        </ul>
+    <div class="mb-4">
+        <h1 class="fw-bold tracking-tight h2 mb-1" style="letter-spacing: -0.02em;">Módulo de Empréstimos</h1>
+        <p class="text-muted small m-0">Controle completo de saídas, prazos de retorno e alertas.</p>
+    </div>
 
-        <div class="tab-content">
-            <div class="tab-pane fade show active" id="ativos" role="tabpanel">
-                <div class="card-saas">
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr class="text-muted small">
-                                    <th>Responsável</th>
-                                    <th>Itens Retirados</th>
-                                    <th>Data de Saída</th>
-                                    <th>Prazo de Devolução</th> <th class="text-end">Ação</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for emp in emprestimos_ativos %}
-                                <tr>
-                                    <td>
-                                        <div class="fw-bold">{{ emp.nome_solicitante }}</div>
-                                        <small class="text-muted">{{ emp.telefone_solicitante }}</small>
-                                    </td>
-                                    <td>
-                                        {% for item in emp.itens.all %}
-                                            <span class="badge bg-light text-dark border me-1 p-2 component-badge-link" data-bs-toggle="modal" data-bs-target="#compModal{{ emp.id }}-{{ item.id }}">
-                                                {{ item.quantidade }}x {{ item.componente.nome }}
-                                            </span>
+    <ul class="nav nav-tabs mb-4 border-bottom" id="tabsEmprestimo" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="ativos-tab" data-bs-toggle="tab" data-bs-target="#ativos" type="button" role="tab">Empréstimos Ativos</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="novo-tab" data-bs-toggle="tab" data-bs-target="#novo" type="button" role="tab">Novo Empréstimo</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="historico-tab" data-bs-toggle="tab" data-bs-target="#historico" type="button" role="tab">Histórico de Empréstimos</button>
+        </li>
+    </ul>
 
-                                            <div class="modal fade" id="compModal{{ emp.id }}-{{ item.id }}" tabindex="-1" aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content p-4">
-                                                        <div class="modal-header border-0 p-0 mb-3">
-                                                            <h5 class="fw-bold m-0">{{ item.componente.nome }}</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                        </div>
-                                                        <div class="modal-body p-0">
-                                                            {% if item.componente.imagem %}
-                                                                <img src="{{ item.componente.imagem.url }}" class="img-detail">
-                                                            {% else %}
-                                                                <div class="img-detail d-flex align-items-center justify-content-center text-muted">Sem imagem</div>
-                                                            {% endif %}
-                                                            <h6 class="fw-bold text-muted small text-uppercase mb-1">Descrição</h6>
-                                                            <p class="text-secondary small">{{ item.componente.descricao|default:"Nenhuma descrição informada." }}</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        {% endfor %}
-                                    </td>
-                                    <td class="text-muted small">{{ emp.data_emprestimo|date:"d/m/Y H:i" }}</td>
-                                    <td>
-                                        <span class="fw-medium small text-secondary d-block mb-1">
-                                            {{ emp.data_devolucao_prevista|date:"d/m/Y" }}
+    <div class="tab-content">
+        <div class="tab-pane fade show active" id="ativos" role="tabpanel">
+            <div class="card-saas p-0 overflow-hidden border">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small">
+                                <th class="ps-4">Responsável</th>
+                                <th>Itens Retirados</th>
+                                <th>Data de Saída</th>
+                                <th>Prazo de Devolução</th>
+                                <th class="text-end pe-4">Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in map_ativos_com_atraso %}
+                            {% endfor %}
+                            
+                            {% for emp in emprestimos_ativos %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark small">{{ emp.nome_solicitante }}</div>
+                                    <small class="text-muted">{{ emp.telefone_solicitante }}</small>
+                                </td>
+                                <td>
+                                    {% for item in emp.itens.all %}
+                                        <span class="badge bg-light text-dark border me-1 p-2 component-badge-link" data-bs-toggle="modal" data-bs-target="#compModal{{ emp.id }}-{{ item.id }}">
+                                            {{ item.quantidade }}x {{ item.componente.nome }}
                                         </span>
-                                        {% if emp.esta_atrasado %}
-                                            <span class="badge-alert-danger">⚠️ Atrasado</span>
-                                        {% else %}
-                                            <span class="badge-alert-info">No Prazo</span>
-                                        {% endif %}
-                                    </td>
-                                    <td class="text-end">
-                                        <form method="POST" action="{% url 'devolucao' emp.pk %}">
-                                            {% csrf_token %}
-                                            <button type="submit" class="btn btn-outline-success btn-sm rounded-2 fw-medium">Registrar Devolução</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="5" class="text-center py-5 text-muted">Nenhum empréstimo ativo no momento.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                                    {% endfor %}
+                                </td>
+                                <td class="text-muted small">{{ emp.data_emprestimo|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <span class="fw-medium small text-secondary d-block mb-1">
+                                        {{ emp.data_devolucao_prevista|date:"d/m/Y" }}
+                                    </span>
+                                    {% if emp.esta_atrasado %}
+                                        <span class="badge-alert-danger">⚠️ Atrasado</span>
+                                    {% else %}
+                                        <span class="badge-alert-info">No Prazo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-4">
+                                    <form method="POST" action="{% url 'devolucao' emp.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-success btn-sm rounded-2 fw-medium">Registrar Devolução</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-5 text-muted small">Nenhum empréstimo ativo no momento.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
+        </div>
 
-            <div class="tab-pane fade" id="novo" role="tabpanel">
-                <div class="card-saas">
-                    <h4 class="fw-bold mb-4">Registrar Saída</h4>
-                    <form method="POST">
-                        {% csrf_token %}
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">Nome do Aluno/Professor</label>
-                                <input type="text" name="nome" class="form-control form-control-saas" placeholder="Ex: João Silva" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">Telefone de Contato</label>
-                                <input type="text" name="telefone" class="form-control form-control-saas" placeholder="Ex: (65) 99999-9999" required>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="form-label small fw-bold">Previsão de Devolução</label>
-                                <input type="date" name="data_devolucao_prevista" class="form-control form-control-saas" required>
-                            </div>
+        <div class="tab-pane fade" id="novo" role="tabpanel">
+            <div class="card-saas border">
+                <h4 class="fw-bold mb-4" style="font-size: 1.25rem;">Registrar Saída</h4>
+                <form method="POST">
+                    {% csrf_token %}
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Nome do Aluno/Professor</label>
+                            <input type="text" name="nome" class="form-control form-control-saas" placeholder="Ex: João Silva" required>
                         </div>
-
-                        <h5 class="fw-bold mb-3 small text-uppercase text-muted">Componentes Emprestados</h5>
-                        <div id="lista-componentes" class="mb-4">
-                            <div class="row g-2 entry-row mb-2">
-                                <div class="col-7">
-                                    <select name="componentes[]" class="form-select form-select-saas" required>
-                                        <option value="">Selecione o componente...</option>
-                                        {% for comp in componentes %}
-                                            <option value="{{ comp.id }}">{{ comp.nome }} (Disp: {{ comp.quantidade }})</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                                <div class="col-3">
-                                    <input type="number" name="quantidades[]" class="form-control form-control-saas" min="1" value="1" required>
-                                </div>
-                                <div class="col-2">
-                                    <button type="button" class="btn btn-outline-danger w-100 h-100" onclick="removerLinha(this)">X</button>
-                                </div>
-                            </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Telefone de Contato</label>
+                            <input type="text" name="telefone" class="form-control form-control-saas" placeholder="Ex: (65) 99999-9999" required>
                         </div>
-
-                        <button type="button" class="btn btn-light btn-sm fw-semibold mb-5" onclick="adicionarLinha()">+ Adicionar outro componente</button>
-                        <div class="d-grid"><button type="submit" class="btn btn-green p-3">Confirmar e Finalizar Empréstimo</button></div>
-                    </form>
-                </div>
-            </div>
-
-            <div class="tab-pane fade" id="historico" role="tabpanel">
-                <div class="card-saas">
-                    <div class="table-responsive">
-                        <table class="table align-middle">
-                            <thead>
-                                <tr class="text-muted small">
-                                    <th>Responsável</th>
-                                    <th>Itens Devolvidos</th>
-                                    <th>Data de Saída</th>
-                                    <th>Data de Retorno</th>
-                                    <th class="text-end">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for emp in historico_emprestimos %}
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold text-secondary">{{ emp.nome_solicitante }}</div>
-                                        <small class="text-muted">{{ emp.telefone_solicitante }}</small>
-                                    </td>
-                                    <td>
-                                        {% for item in emp.itens.all %}
-                                            <span class="badge bg-light text-muted border me-1 p-2 component-badge-link" data-bs-toggle="modal" data-bs-target="#compModalHist{{ emp.id }}-{{ item.id }}">
-                                                {{ item.quantidade }}x {{ item.componente.nome }}
-                                            </span>
-                                        {% endfor %}
-                                    </td>
-                                    <td class="text-muted small">{{ emp.data_emprestimo|date:"d/m/Y H:i" }}</td>
-                                    <td class="text-muted small fw-medium">{{ emp.data_devolucao|date:"d/m/Y H:i" }}</td>
-                                    <td class="text-end">
-                                        <span class="badge-status-finish">✓ Devolvido</span>
-                                    </td>
-                                </tr>
-                                {% empty %}
-                                <tr><td colspan="5" class="text-center py-5 text-muted">Nenhum registro encontrado no histórico.</td></tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-bold">Previsão de Devolução</label>
+                            <input type="date" name="data_devolucao_prevista" class="form-control form-control-saas" required>
+                        </div>
                     </div>
+
+                    <h5 class="fw-bold mb-3 small text-uppercase text-muted" style="font-size: 0.75rem; letter-spacing: 0.05em;">Componentes Emprestados</h5>
+                    <div id="lista-componentes" class="mb-4">
+                        <div class="row g-2 entry-row mb-2">
+                            <div class="col-7">
+                                <select name="componentes[]" class="form-select form-select-saas" required>
+                                    <option value="">Selecione o componente...</option>
+                                    {% for comp in componentes %}
+                                        <option value="{{ comp.id }}">{{ comp.nome }} (Disp: {{ comp.quantidade }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-3">
+                                <input type="number" name="quantidades[]" class="form-control form-control-saas" min="1" value="1" required>
+                            </div>
+                            <div class="col-2">
+                                <button type="button" class="btn btn-outline-danger w-100 h-100 fw-bold" onclick="removerLinha(this)">✕</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-light btn-sm fw-semibold mb-5" onclick="adicionarLinha()">+ Adicionar outro componente</button>
+                    <div class="d-grid"><button type="submit" class="btn btn-green p-3">Confirmar e Finalizar Empréstimo</button></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="historico" role="tabpanel">
+            <div class="card-saas p-0 overflow-hidden border">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-muted small">
+                                <th class="ps-4">Responsável</th>
+                                <th>Itens Devolvidos</th>
+                                <th>Data de Saída</th>
+                                <th>Data de Retorno</th>
+                                <th class="text-end pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in historico_emprestimos %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold text-secondary small">{{ emp.nome_solicitante }}</div>
+                                    <small class="text-muted">{{ emp.telefone_solicitante }}</small>
+                                </td>
+                                <td>
+                                    {% for item in emp.itens.all %}
+                                        <span class="badge bg-light text-muted border me-1 p-2 component-badge-link" data-bs-toggle="modal" data-bs-target="#compModalHist{{ emp.id }}-{{ item.id }}">
+                                            {{ item.quantidade }}x {{ item.componente.nome }}
+                                        </span>
+                                    {% endfor %}
+                                </td>
+                                <td class="text-muted small">{{ emp.data_emprestimo|date:"d/m/Y H:i" }}</td>
+                                <td class="text-muted small fw-medium">{{ emp.data_devolucao|date:"d/m/Y H:i" }}</td>
+                                <td class="text-end pe-4">
+                                    <span class="badge-status-finish">✓ Devolvido</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center py-5 text-muted small">Nenhum registro encontrado no histórico.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        function adicionarLinha() {
-            const container = document.getElementById('lista-componentes');
-            const primeiraLinha = container.querySelector('.entry-row');
-            const novaLinha = primeiraLinha.cloneNode(true);
-            novaLinha.querySelector('select').value = "";
-            novaLinha.querySelector('input').value = "1";
-            container.appendChild(novaLinha);
-        }
+{% for emp in emprestimos_ativos %}
+    {% for item in emp.itens.all %}
+    <div class="modal fade" id="compModal{{ emp.id }}-{{ item.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0 mb-3">
+                    <h5 class="fw-bold m-0" style="font-size: 1.3rem;">{{ item.componente.nome }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if item.componente.imagem %}
+                        <img src="{{ item.componente.imagem.url }}" class="img-detail">
+                    {% else %}
+                        <div class="img-detail d-flex align-items-center justify-content-center text-muted small border" style="border-style: dashed !important;">Sem imagem cadastrada</div>
+                    {% endif %}
+                    <h6 class="fw-bold text-muted small text-uppercase mb-1" style="font-size: 0.7rem;">Descrição Técnica</h6>
+                    <p class="text-secondary small">{{ item.componente.descricao|default:"Nenhuma descrição informada." }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endfor %}
 
-        function removerLinha(botao) {
-            const rows = document.querySelectorAll('.entry-row');
-            if (rows.length > 1) { botao.closest('.entry-row').remove(); }
-            else { alert("O empréstimo deve conter pelo menos um componente."); }
+{% for emp in historico_emprestimos %}
+    {% for item in emp.itens.all %}
+    <div class="modal fade" id="compModalHist{{ emp.id }}-{{ item.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4">
+                <div class="modal-header border-0 p-0 mb-3">
+                    <h5 class="fw-bold m-0 text-secondary" style="font-size: 1.3rem;">{{ item.componente.nome }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if item.componente.imagem %}
+                        <img src="{{ item.componente.imagem.url }}" class="img-detail" style="filter: grayscale(35%);">
+                    {% else %}
+                        <div class="img-detail d-flex align-items-center justify-content-center text-muted small border" style="border-style: dashed !important;">Sem imagem cadastrada</div>
+                    {% endif %}
+                    <h6 class="fw-bold text-muted small text-uppercase mb-1" style="font-size: 0.7rem;">Descrição Técnica</h6>
+                    <p class="text-secondary small">{{ item.componente.descricao|default:"Nenhuma descrição informada." }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% endfor %}
+
+<script>
+    function adicionarLinha() {
+        const container = document.getElementById('lista-componentes');
+        const primeiraLinha = container.querySelector('.entry-row');
+        const novaLinha = primeiraLinha.cloneNode(true);
+        novaLinha.querySelector('select').value = "";
+        novaLinha.querySelector('input').value = "1";
+        container.appendChild(novaLinha);
+    }
+
+    function removerLinha(botao) {
+        const rows = document.querySelectorAll('.entry-row');
+        if (rows.length > 1) { 
+            botao.closest('.entry-row').remove(); 
+        } else { 
+            alert("O empréstimo deve conter pelo menos um componente."); 
         }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    }
+</script>
+{% endblock %}

@@ -1,156 +1,137 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventário - AutoStock</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% extends 'base.html' %}
+
+{% block title %}Inventário - AutoStock{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Injetando suas classes originais sem nenhuma alteração visual */
+    .page-header { margin-top: 1rem; margin-bottom: 1.5rem; }
+    .page-title { font-weight: 700; font-size: 1.75rem; letter-spacing: -0.5px; }
+
+    /* Filtros */
+    .filter-bar { background: white; padding: 1.25rem; border-radius: 12px 12px 0 0; border: 1px solid #e2e8f0; border-bottom: none; }
+    .form-control-saas, .form-select-saas { border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.9rem; padding: 0.5rem 0.75rem; }
+
+    /* Tabela */
+    .card-inventory { background: white; border-radius: 0 0 16px 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; }
+    .table thead th { background: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; padding: 1rem 1.5rem; }
+    .table tbody td { padding: 1rem 1.5rem; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+
+    /* Botão de Nome (Clickable) */
+    .component-link { color: var(--primary-green); text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .component-link:hover { color: var(--primary-green-hover); text-decoration: underline; }
+
+    /* Badges Pastel Originais do seu Print */
+    .badge-saas { padding: 0.4em 0.7em; border-radius: 6px; font-weight: 600; font-size: 0.7rem; }
+    .bg-success-soft { background: #dcfce7; color: #166534; }
+    .bg-warning-soft { background: #fef9c3; color: #854d0e; }
+    .bg-danger-soft { background: #fee2e2; color: #991b1b; }
+
+    /* Modal Customizado */
+    .modal-content { border-radius: 20px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+    .img-detail { width: 100%; height: 300px; object-fit: cover; border-radius: 12px; margin-bottom: 1.5rem; background: #f1f5f9; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0" style="max-width: 1140px; margin: 0 auto;">
     
-    <style>
-        :root {
-            --primary-green: #16a34a;
-            --primary-green-hover: #15803d;
-            --bg-light: #f8fafc;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-        }
-
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-main); }
-        .navbar-saas { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 0; }
-        .navbar-brand { font-weight: 700; color: var(--text-main) !important; }
-
-        .page-header { margin-top: 2rem; margin-bottom: 1.5rem; }
-        .page-title { font-weight: 700; font-size: 1.75rem; letter-spacing: -0.5px; }
-
-        /* Filtros */
-        .filter-bar { background: white; padding: 1.25rem; border-radius: 12px 12px 0 0; border: 1px solid #e2e8f0; border-bottom: none; }
-        .form-control-saas, .form-select-saas { border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.9rem; padding: 0.5rem 0.75rem; }
-
-        /* Tabela */
-        .card-inventory { background: white; border-radius: 0 0 16px 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; }
-        .table thead th { background: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; padding: 1rem 1.5rem; }
-        .table tbody td { padding: 1rem 1.5rem; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
-
-        /* Botão de Nome (Clickable) */
-        .component-link { color: var(--primary-green); text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
-        .component-link:hover { color: var(--primary-green-hover); text-decoration: underline; }
-
-        /* Badges */
-        .badge-saas { padding: 0.4em 0.7em; border-radius: 6px; font-weight: 600; font-size: 0.7rem; }
-        .bg-success-soft { background: #dcfce7; color: #166534; }
-        .bg-warning-soft { background: #fef9c3; color: #854d0e; }
-        .bg-danger-soft { background: #fee2e2; color: #991b1b; }
-
-        /* Modal Customizado */
-        .modal-content { border-radius: 20px; border: none; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
-        .img-detail { width: 100%; height: 300px; object-fit: cover; border-radius: 12px; margin-bottom: 1.5rem; background: #f1f5f9; }
-    </style>
-</head>
-<body>
-
-    <nav class="navbar navbar-saas">
-        <div class="container"><a class="navbar-brand" href="#"><span>●</span> AutoStock</a></div>
-    </nav>
-
-    <div class="container">
-        <div class="page-header d-flex justify-content-between align-items-center">
-            <div>
-                <h1 class="page-title">Inventário</h1>
-                <p class="text-muted mb-0">Clique no nome para ver detalhes e fotos</p>
-            </div>
-            <a href="{% url 'componente_create' %}" class="btn btn-success rounded-3 fw-bold px-4">+ Novo item</a>
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">Inventário</h1>
+            <p class="text-muted mb-0">Clique no nome para ver detalhes e fotos</p>
         </div>
-
-        <form method="GET" class="filter-bar d-flex gap-3 align-items-center">
-            <input type="text" name="q" class="form-control form-control-saas flex-grow-1" placeholder="Pesquisar..." value="{{ request.GET.q }}">
-            <select name="categoria" class="form-select form-select-saas" style="width: 200px;">
-                <option value="">Categorias</option>
-                {% for cat in categorias %}
-                    <option value="{{ cat.id }}" {% if request.GET.categoria == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.nome }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3">Filtrar</button>
-        </form>
-
-        <div class="card-inventory">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Nome do Componente</th>
-                        <th>Categoria</th>
-                        <th>Estoque</th>
-                        <th class="text-end">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for c in componentes %}
-                    <tr>
-                        <td>
-                            <span class="component-link" data-bs-toggle="modal" data-bs-target="#modal{{ c.id }}">
-                                {{ c.nome }}
-                            </span>
-                        </td>
-                        <td><span class="badge bg-light text-dark border fw-normal">{{ c.categoria.nome }}</span></td>
-                        <td><span class="fw-medium">{{ c.quantidade }}</span> <small class="text-muted">unid.</small></td>
-                        <td class="text-end">
-                            {% if c.quantidade == 0 %}
-                                <span class="badge-saas bg-danger-soft">Esgotado</span>
-                            {% elif c.quantidade <= c.estoque_minimo %}
-                                <span class="badge-saas bg-warning-soft">Baixo Estoque</span>
-                            {% else %}
-                                <span class="badge-saas bg-success-soft">Normal</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-
-                    <div class="modal fade" id="modal{{ c.id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content p-4">
-                                <div class="modal-header border-0 p-0 mb-3">
-                                    <h5 class="fw-bold m-0" style="font-size: 1.4rem;">{{ c.nome }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                </div>
-                                <div class="modal-body p-0">
-                                    {% if c.imagem %}
-                                        <img src="{{ c.imagem.url }}" class="img-detail">
-                                    {% else %}
-                                        <div class="img-detail d-flex align-items-center justify-content-center text-muted">
-                                            Sem imagem cadastrada
-                                        </div>
-                                    {% endif %}
-                                    
-                                    <h6 class="fw-bold text-muted small text-uppercase">Descrição</h6>
-                                    <p class="text-secondary">{{ c.descricao|default:"Nenhuma descrição informada para este item." }}</p>
-                                    
-                                    <hr class="my-4" style="opacity: 0.1;">
-                                    
-                                    <div class="row text-center">
-                                        <div class="col">
-                                            <small class="text-muted d-block">Categoria</small>
-                                            <span class="fw-bold">{{ c.categoria.nome }}</span>
-                                        </div>
-                                        <div class="col border-start">
-                                            <small class="text-muted d-block">Qtd. Atual</small>
-                                            <span class="fw-bold">{{ c.quantidade }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="modal-footer border-0 p-0 mt-4 d-flex gap-2">
-                                    <button type="button" class="btn btn-light flex-grow-1 fw-bold py-2" data-bs-dismiss="modal">Fechar</button>
-                                    <a href="{% url 'componente_update' c.pk %}" class="btn btn-success flex-grow-1 fw-bold py-2">Editar Componente</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <tr><td colspan="4" class="text-center py-5 text-muted">Nenhum componente encontrado.</td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+        <a href="{% url 'componente_create' %}" class="btn btn-success rounded-3 fw-bold px-4" style="background-color: var(--primary-green); border: none;">+ Novo item</a>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <form method="GET" class="filter-bar d-flex gap-3 align-items-center">
+        <input type="text" name="q" class="form-control form-control-saas flex-grow-1" placeholder="Pesquisar..." value="{{ request.GET.q }}">
+        <select name="categoria" class="form-select form-select-saas" style="width: 200px;">
+            <option value="">Categorias</option>
+            {% for cat in categorias %}
+                <option value="{{ cat.id }}" {% if request.GET.categoria == cat.id|stringformat:"i" %}selected{% endif %}>{{ cat.nome }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-dark btn-sm rounded-3 px-3 py-2">Filtrar</button>
+    </form>
+
+    <div class="card-inventory">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Nome do Componente</th>
+                    <th>Categoria</th>
+                    <th>Estoque</th>
+                    <th class="text-end">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in componentes %}
+                <tr>
+                    <td>
+                        <span class="component-link" data-bs-toggle="modal" data-bs-target="#modal{{ c.id }}">
+                            {{ c.nome }}
+                        </span>
+                    </td>
+                    <td><span class="badge bg-light text-dark border fw-normal">{{ c.categoria.nome }}</span></td>
+                    <td><span class="fw-medium">{{ c.quantidade }}</span> <small class="text-muted">unid.</small></td>
+                    <td class="text-end">
+                        {% if c.quantidade == 0 %}
+                            <span class="badge-saas bg-danger-soft">Esgotado</span>
+                        {% elif c.quantidade <= c.estoque_minimo %}
+                            <span class="badge-saas bg-warning-soft">Baixo Estoque</span>
+                        {% else %}
+                            <span class="badge-saas bg-success-soft">Normal</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center py-5 text-muted">Nenhum componente encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% for c in componentes %}
+<div class="modal fade" id="modal{{ c.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4">
+            <div class="modal-header border-0 p-0 mb-3">
+                <h5 class="fw-bold m-0" style="font-size: 1.4rem;">{{ c.nome }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                {% if c.imagem %}
+                    <img src="{{ c.imagem.url }}" class="img-detail">
+                {% else %}
+                    <div class="img-detail d-flex align-items-center justify-content-center text-muted">
+                        Sem imagem cadastrada
+                    </div>
+                {% endif %}
+                
+                <h6 class="fw-bold text-muted small text-uppercase">Descrição</h6>
+                <p class="text-secondary">{{ c.descricao|default:"Nenhuma descrição informada para este item." }}</p>
+                
+                <hr class="my-4" style="opacity: 0.1;">
+                
+                <div class="row text-center">
+                    <div class="col">
+                        <small class="text-muted d-block">Categoria</small>
+                        <span class="fw-bold">{{ c.categoria.nome }}</span>
+                    </div>
+                    <div class="col border-start">
+                        <small class="text-muted d-block">Qtd. Atual</small>
+                        <span class="fw-bold">{{ c.quantidade }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 p-0 mt-4 d-flex gap-2">
+                <button type="button" class="btn btn-light flex-grow-1 fw-bold py-2" data-bs-dismiss="modal">Fechar</button>
+                <a href="{% url 'componente_update' c.pk %}" class="btn btn-success flex-grow-1 fw-bold py-2" style="background-color: var(--primary-green); border: none;">Editar Componente</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

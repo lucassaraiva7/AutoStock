@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}AutoStock — Dashboard de Gestão{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 1200px; margin: 0 auto;">
+    
+    <div class="mb-4 animate-fade">
+        <h1 class="fw-bold h3 mb-1" style="letter-spacing: -0.02em;">Visão Geral</h1>
+        <p class="text-muted small m-0">Estatísticas e indicadores em tempo real do almoxarifado PET AutoNet.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-metric metric-info">
+                <div class="metric-icon"><i data-lucide="layers" size="18"></i></div>
+                <div class="metric-title">Total de Itens</div>
+                <div class="metric-value">{{ total_componentes }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-metric metric-success">
+                <div class="metric-icon"><i data-lucide="handshake" size="18"></i></div>
+                <div class="metric-title">Empréstimos Ativos</div>
+                <div class="metric-value">{{ emprestimos_ativos }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-metric metric-warning">
+                <div class="metric-icon"><i data-lucide="alert-triangle" size="18"></i></div>
+                <div class="metric-title">Abaixo do Mínimo</div>
+                <div class="metric-value">{{ baixo_estoque }}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card-metric metric-danger">
+                <div class="metric-icon"><i data-lucide="clock" size="18"></i></div>
+                <div class="metric-title">Atrasados</div>
+                <div class="metric-value">{{ emprestimos_atrasados }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card-table">
+                <div class="section-header d-flex align-items-center gap-2 mb-3">
+                    <i data-lucide="shopping-cart" size="18"></i>
+                    <h5 class="fw-bold m-0" style="font-size: 1.05rem;">Atenção para Reposição</h5>
+                </div>
+                <p class="text-muted small mb-4">Componentes que atingiram ou estão operando abaixo do limite mínimo recomendado.</p>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Componente</th>
+                                <th>Qtd Atual</th>
+                                <th class="text-end">Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for comp in alertas_estoque %}
+                            <tr>
+                                <td class="fw-semibold text-dark small">{{ comp.nome }}</td>
+                                <td>
+                                    <span class="badge-saas {% if comp.quantidade == 0 %}badge-danger{% else %}badge-warning{% endif %}">
+                                        {{ comp.quantidade }} unid.
+                                    </span>
+                                </td>
+                                <td class="text-end text-muted small fw-medium">{{ comp.estoque_minimo }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5">
+                                    <div class="text-muted small">
+                                        <i data-lucide="check-circle" size="28" class="text-success mb-2 opacity-70"></i>
+                                        <p class="m-0 fw-medium">Estoque totalmente regularizado.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card-table">
+                <div class="section-header d-flex align-items-center gap-2 mb-3">
+                    <i data-lucide="history" size="18"></i>
+                    <h5 class="fw-bold m-0" style="font-size: 1.05rem;">Últimos Empréstimos</h5>
+                </div>
+                <p class="text-muted small mb-4">Monitoramento rápido das saídas de componentes mais recentes.</p>
+                
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Responsável</th>
+                                <th>Prazo</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in ultimos_emprestimos %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-dark small">{{ emp.nome_solicitante }}</div>
+                                    <div class="text-muted" style="font-size: 0.7rem; font-weight: 500;">Saída: {{ emp.data_emprestimo|date:"d/m" }}</div>
+                                </td>
+                                <td class="text-muted small fw-medium">{{ emp.data_devolucao_prevista|date:"d/m/Y" }}</td>
+                                <td class="text-end">
+                                    {% if emp.esta_atrasado %}
+                                        <span class="badge-saas badge-danger">Atrasado</span>
+                                    {% else %}
+                                        <span class="badge-saas badge-info">No prazo</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center py-5">
+                                    <div class="text-muted small">
+                                        <i data-lucide="inbox" size="28" class="mb-2 opacity-50"></i>
+                                        <p class="m-0 fw-medium">Nenhum registro de empréstimo pendente.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
