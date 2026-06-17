@@ -5,11 +5,14 @@ from django.contrib import messages
 from django.utils import timezone
 from django.db.models import F # Novo: Para comparar a quantidade atual com o estoque mínimo
 from datetime import date # Novo: Para calcular os atrasos de devolução
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+import emprestimo # NOVO: Import para trancar as views
 
 from .models import Emprestimo, ItemEmprestimo
 from componente.models import Componente
 
-class DashboardHomeView(TemplateView):
+class DashboardHomeView(LoginRequiredMixin, TemplateView):
     template_name = 'emprestimo/dashboard_home.html'
 
     def get_context_data(self, **kwargs):
@@ -38,7 +41,7 @@ class DashboardHomeView(TemplateView):
         return context
 
 
-class EmprestimoDashboardView(View):
+class EmprestimoDashboardView(LoginRequiredMixin, View):
     def get(self, request):
         # Empréstimos que ainda não foram devolvidos
         emprestimos_ativos = Emprestimo.objects.filter(ativo=True).prefetch_related('itens__componente')
@@ -97,9 +100,9 @@ class EmprestimoDashboardView(View):
         return redirect('emprestimo_dashboard')
 
 
-class DevolucaoView(View):
+class DevolucaoView(LoginRequiredMixin, View):
     def post(self, request, pk):
-        emprestimo = get_object_or_404(Emprestimo, pk=pk, ativo=True)
+        get_object_or_404(Emprestimo, pk=pk, ativo=True)
         
         # DEVOLVE OS ITENS AO ESTOQUE
         for item in emprestimo.itens.all():
