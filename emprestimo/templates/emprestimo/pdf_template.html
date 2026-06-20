@@ -1,31 +1,186 @@
+<!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <style>
-        body { font-family: sans-serif; padding: 40px; }
-        .header { border-bottom: 2px solid #059669; padding-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 30px; }
-        th { background-color: #059669; color: white; padding: 10px; }
-        td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+        /* CORREÇÃO: Removemos o @bottom-right daqui de dentro para evitar o crash */
+        @page {
+            size: a4;
+            margin: 1.5cm;
+            margin-bottom: 2cm; /* Espaço extra no fundo para o rodapé */
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #1f2937;
+            margin: 0;
+        }
+        /* Utilitários de Tabela para Layout */
+        .w-100 { width: 100%; }
+        .mb-20 { margin-bottom: 20px; }
+        .mb-30 { margin-bottom: 30px; }
+        
+        /* Cabeçalho */
+        .header-table { border-bottom: 2px solid #059669; padding-bottom: 12px; }
+        .brand-title { font-size: 22pt; font-weight: bold; color: #064e3b; }
+        .report-meta { font-size: 9pt; color: #4b5563; text-align: right; }
+
+        /* Títulos de Seção */
+        h2 { font-size: 13pt; color: #064e3b; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; margin-top: 25px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Grid de KPIs (Simulação com tabela) */
+        .kpi-table { width: 100%; margin-bottom: 25px; }
+        .kpi-card { background-color: #f9fafb; border: 1px solid #e5e7eb; padding: 12px; text-align: center; width: 25%; }
+        .kpi-value { font-size: 18pt; font-weight: bold; color: #111827; margin-bottom: 4px; }
+        .kpi-label { font-size: 8pt; color: #6b7280; text-transform: uppercase; font-weight: bold; }
+        
+        /* Cores especiais para status de KPIs */
+        .kpi-danger { border-left: 4px solid #ef4444; }
+        .kpi-warning { border-left: 4px solid #f59e0b; }
+        .kpi-success { border-left: 4px solid #059669; }
+
+        /* Gráfico de Barras CSS */
+        .chart-table { width: 100%; margin-bottom: 20px; }
+        .chart-label { width: 30%; font-size: 9pt; color: #374151; font-weight: bold; }
+        .chart-bar-container { width: 60%; }
+        .chart-bar-bg { background-color: #f3f4f6; width: 100%; }
+        .chart-bar-fill { background-color: #059669; height: 10px; }
+        .chart-value { width: 10%; font-size: 9pt; text-align: right; font-weight: bold; color: #4b5563; }
+
+        /* Tabelas de Dados Tradicionais */
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th { background-color: #064e3b; color: #ffffff; font-size: 9pt; font-weight: bold; padding: 8px; text-align: left; }
+        .data-table td { font-size: 9pt; padding: 8px; border-bottom: 1px solid #e5e7eb; color: #374151; }
+        .data-table tr:nth-child(even) { background-color: #f9fafb; }
+
+        /* Badges de Status */
+        .badge { padding: 2px 6px; font-size: 7pt; font-weight: bold; text-transform: uppercase; border-radius: 3px; }
+        .badge-ativo { background-color: #eff6ff; color: #1d4ed8; }
+        .badge-atrasado { background-color: #fef2f2; color: #b91c1c; }
+        .badge-devolvido { background-color: #f0fdf4; color: #15803d; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h1>Relatório de Desempenho</h1>
-        <p>Período: {{ inicio }} a {{ fim }}</p>
+
+    <div style="position: fixed; bottom: -50px; left: 0; right: 0; text-align: right; font-size: 8pt; color: #9ca3af;">
+        AutoStock — Página <pdf:pagenumber/> de <pdf:pagecount/>
     </div>
 
-    <h3>Top 5 Componentes Mais Emprestados</h3>
-    <table>
+    <table class="w-100 header-table mb-30" border="0" cellspacing="0" cellpadding="0">
         <tr>
-            <th>Item</th>
-            <th>Quantidade de Saídas</th>
+            <td class="brand-title">AutoStock</td>
+            <td class="report-meta">
+                <strong>Relatório de Administração — PET</strong><br>
+                Período Analisado: {{ inicio }} a {{ fim }}<br>
+                Documento Gerado em: {{ data_geracao|date:"d/m/Y" }}
+            </td>
         </tr>
+    </table>
+
+    <table class="kpi-table" cellspacing="10" cellpadding="0" border="0">
+        <tr>
+            <td class="kpi-card kpi-success">
+                <div class="kpi-value">{{ total_estoque }}</div>
+                <div class="kpi-label">Itens no Estoque</div>
+            </td>
+            <td class="kpi-card">
+                <div class="kpi-value">{{ ativos_count }}</div>
+                <div class="kpi-label">Empréstimos Ativos</div>
+            </td>
+            <td class="kpi-card kpi-warning">
+                <div class="kpi-value">{{ atrasados_count }}</div>
+                <div class="kpi-label">Atrasados</div>
+            </td>
+            <td class="kpi-card kpi-danger">
+                <div class="kpi-value">{{ criticos_count }}</div>
+                <div class="kpi-label">Itens Críticos</div>
+            </td>
+        </tr>
+    </table>
+
+    <h2>📊 Componentes Mais Solicitados (Top 5)</h2>
+    <table class="chart-table" cellspacing="0" cellpadding="4" border="0">
         {% for item in mais_emprestados %}
         <tr>
-            <td>{{ item.componente__nome }}</td>
-            <td>{{ item.total }}</td>
+            <td class="chart-label">{{ item.componente__nome }}</td>
+            <td class="chart-bar-container">
+                <table class="chart-bar-bg" cellspacing="0" cellpadding="0" border="0">
+                    <tr>
+                        <td class="chart-bar-fill" style="width: {{ item.porcentagem }}%;"></td>
+                    </tr>
+                </table>
+            </td>
+            <td class="chart-value">{{ item.total }} saídas</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" style="font-size: 9pt; color: #6b7280; text-align: center; padding: 20px;">
+                Nenhuma movimentação registrada neste período.
+            </td>
         </tr>
         {% endfor %}
     </table>
+
+    <h2>📋 Movimentação de Empréstimos no Período</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Solicitante</th>
+                <th>Data Saída</th>
+                <th>Previsão Devolução</th>
+                <th>Status Atual</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in lista_emprestimos %}
+            <tr>
+                <td><strong>{{ emp.nome_solicitante }}</strong></td>
+                <td>{{ emp.data_emprestimo|date:"d/m/Y" }}</td>
+                <td>{{ emp.data_devolucao_prevista|date:"d/m/Y" }}</td>
+                <td>
+                    {% if not emp.ativo %}
+                        <span class="badge badge-devolvido">Devolvido</span>
+                    {% elif emp.data_devolucao_prevista < data_geracao %}
+                        <span class="badge badge-atrasado">Atrasado</span>
+                    {% else %}
+                        <span class="badge badge-ativo">Ativo</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: #9ca3af;">Nenhum empréstimo encontrado nas datas selecionadas.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if itens_criticos %}
+    <div style="page-break-before: always;"></div>
+    
+    <h2>⚠️ Alerta de Estoque Crítico (Abaixo do Mínimo)</h2>
+    <p style="font-size: 9pt; color: #4b5563; margin-bottom: 15px;">
+        Os componentes listados abaixo estão operando com saldo igual ou inferior ao estoque mínimo estipulado.
+    </p>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Componente</th>
+                <th style="text-align: center; width: 150px;">Qtd. Disponível</th>
+                <th style="text-align: center; width: 150px;">Mínimo Exigido</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in itens_criticos %}
+            <tr>
+                <td>{{ item.nome }}</td>
+                <td style="text-align: center; color: #b91c1c; font-weight: bold;">{{ item.quantidade }}</td>
+                <td style="text-align: center;">{{ item.estoque_minimo }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
 </body>
 </html>

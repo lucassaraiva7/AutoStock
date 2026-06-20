@@ -84,14 +84,48 @@ class GerarRelatorioView(LoginRequiredMixin, View):
     def post(self, request):
         data_inicio = request.POST.get('data_inicio')
         data_fim = request.POST.get('data_fim')
+        today = date.today()
+
+        # 1. KPIs de Resumo
+        total_estoque = Componente.objects.count()
+        ativos_count = Emprestimo.objects.filter(ativo=True, data_emprestimo__range=[data_inicio, data_fim]).count()
+        atrasados_count = Emprestimo.objects.filter(ativo=True, data_devolucao_prevista__lt=today).count()
+        criticos_count = Componente.objects.filter(quantidade__lte=F('estoque_minimo')).count()
+
+        # 2. Componentes mais emprestados (Top 5)
         mais_emprestados = ItemEmprestimo.objects.filter(
             emprestimo__data_emprestimo__range=[data_inicio, data_fim]
         ).values('componente__nome').annotate(total=Count('componente')).order_by('-total')[:5]
 
+        # Cálculo de porcentagem para o gráfico de barras dos mais emprestados
+        max_componentes = max([item['total'] for item in mais_emprestados], default=1)
+        for item in mais_emprestados:
+            item['porcentagem'] = int((item['total'] / max_componentes) * 100)
+
+        # 3. Tabela Principal: Histórico de Empréstimos do Período
+        lista_emprestimos = Emprestimo.objects.filter(
+            data_emprestimo__range=[data_inicio, data_fim]
+        ).order_by('-data_emprestimo')
+
+        # 4. Tabela de Estoque Crítico
+        itens_criticos = Componente.objects.filter(quantidade__lte=F('estoque_minimo')).order_by('quantidade')
+
+        # Renderização do template
         html_string = render_to_string('emprestimo/pdf_template.html', {
-            'mais_emprestados': mais_emprestados, 'inicio': data_inicio, 'fim': data_fim
+            'inicio': data_inicio,
+            'fim': data_fim,
+            'data_geracao': today,
+            'total_estoque': total_estoque,
+            'ativos_count': ativos_count,
+            'atrasados_count': atrasados_count,
+            'criticos_count': criticos_count,
+            'mais_emprestados': mais_emprestados,
+            'lista_emprestimos': lista_emprestimos,
+            'itens_criticos': itens_criticos,
         })
+
         response = HttpResponse(content_type='application/pdf')
-        response['Content-Disposition'] = f'attachment; filename="relatorio.pdf"'
+        response['Content-Disposition'] = f'attachment; filename="Relatorio_Almoxarifado_{data_inicio}.pdf"'
+
         pisa_status = pisa.CreatePDF(html_string, dest=response)
         return response
