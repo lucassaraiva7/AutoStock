@@ -1,0 +1,31 @@
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; padding: 40px; }
+        .header { border-bottom: 2px solid #059669; padding-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+        th { background-color: #059669; color: white; padding: 10px; }
+        td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Relatório de Desempenho</h1>
+        <p>Período: {{ inicio }} a {{ fim }}</p>
+    </div>
+
+    <h3>Top 5 Componentes Mais Emprestados</h3>
+    <table>
+        <tr>
+            <th>Item</th>
+            <th>Quantidade de Saídas</th>
+        </tr>
+        {% for item in mais_emprestados %}
+        <tr>
+            <td>{{ item.componente__nome }}</td>
+            <td>{{ item.total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

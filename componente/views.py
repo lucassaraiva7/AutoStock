@@ -3,7 +3,7 @@ from django.views.generic import ListView, CreateView
 from django.db.models import Q  # Importante para fazer a busca em múltiplos campos (OU)
 from .models import Componente
 from .forms import ComponenteForm
-from categoria.models import Categoria  # Importamos para listar no select de filtros
+from categoria.models import Categoria  # listar no select de filtros
 from django.views.generic import UpdateView 
 
 class ComponenteListView(ListView):
