@@ -1,22 +1,99 @@
 {% extends 'base.html' %}
+
+{% block title %}Central de Relatórios — AutoStock{% endblock %}
+
 {% block content %}
-<div class="card-saas">
-    <h4 class="fw-bold mb-4">Gerar Relatório de Empréstimos</h4>
-    <form method="POST">
-        {% csrf_token %}
-        <div class="row">
-            <div class="col-md-5">
-                <label>Data Início:</label>
-                <input type="date" name="data_inicio" class="form-control" required>
+<div class="container py-2" style="max-width: 680px; margin: 0 auto;">
+    
+    <div class="mb-3 text-start">
+        <span class="badge badge-saas badge-info py-1.5 px-3" style="font-size: 0.75rem; letter-spacing: 0.5px;">
+            <i data-lucide="shield-check" size="12" class="me-1 align-text-top"></i> Módulo de Auditoria
+        </span>
+    </div>
+    
+    <div class="card border-0 shadow-sm" style="border-radius: var(--radius-lg); background: var(--bg-card); overflow: hidden;">
+        
+        <div style="height: 6px; background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));"></div>
+        
+        <div class="p-4 p-md-5">
+            
+            <div class="d-flex align-items-start gap-3 mb-4">
+                <div class="p-3 rounded-3 d-flex align-items-center justify-content-center" style="background-color: var(--brand-accent-soft); color: var(--brand-success); flex-shrink: 0;">
+                    <i data-lucide="file-bar-chart-2" size="28"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-1" style="font-family: 'Outfit', sans-serif; color: var(--text-main); letter-spacing: -0.5px;">Central de Relatórios</h3>
+                    <p class="text-muted small m-0" style="line-height: 1.5;">
+                        Selecione o intervalo de datas desejado. O sistema compilará um documento executivo em PDF contendo métricas de movimentação, gráficos de componentes mais solicitados e o mapeamento de estoque crítico.
+                    </p>
+                </div>
             </div>
-            <div class="col-md-5">
-                <label>Data Fim:</label>
-                <input type="date" name="data_fim" class="form-control" required>
+
+            <div class="mb-4 p-3 rounded-3" style="background-color: var(--bg-main); border: 1px dashed var(--border-color);">
+                <label class="form-label small fw-bold text-secondary mb-2 d-block">
+                    <i data-lucide="zap" size="12" class="me-1 align-text-top text-warning"></i> Definir período rapidamente:
+                </label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-light border bg-white px-3 text-secondary fw-semibold" style="font-size: 0.85rem;" onclick="definirDatasRapidas(7)">Últimos 7 dias</button>
+                    <button type="button" class="btn btn-sm btn-light border bg-white px-3 text-secondary fw-semibold" style="font-size: 0.85rem;" onclick="definirDatasRapidas(30)">Últimos 30 dias</button>
+                    <button type="button" class="btn btn-sm btn-light border bg-white px-3 text-secondary fw-semibold" style="font-size: 0.85rem;" onclick="definirMesAtual()">Este Mês</button>
+                </div>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-green w-100">Gerar PDF</button>
-            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-4 mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-bold text-secondary mb-2">
+                            <i data-lucide="calendar" size="14" class="me-1 align-text-top"></i> Data de Início
+                        </label>
+                        <input type="date" name="data_inicio" id="input_data_inicio" class="form-control form-control-lg border-2 text-secondary" style="border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 500; transition: border-color 0.2s;" required>
+                    </div>
+                    
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-bold text-secondary mb-2">
+                            <i data-lucide="calendar-check" size="14" class="me-1 align-text-top"></i> Data de Término
+                        </label>
+                        <input type="date" name="data_fim" id="input_data_fim" class="form-control form-control-lg border-2 text-secondary" style="border-radius: var(--radius-md); font-size: 0.95rem; font-weight: 500; transition: border-color 0.2s;" required>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-top d-flex justify-content-end">
+                    <button type="submit" class="btn text-white px-4 py-2.5 fw-bold d-inline-flex align-items-center gap-2 border-0" 
+                            style="background-color: var(--brand-success); border-radius: var(--radius-md); font-size: 0.95rem; transition: all 0.2s; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);" 
+                            onmouseover="this.style.backgroundColor='var(--brand-primary)'; this.style.transform='translateY(-1px)';" 
+                            onmouseout="this.style.backgroundColor='var(--brand-success)'; this.style.transform='translateY(0)';">
+                        <i data-lucide="file-text" size="18"></i>
+                        Compilar e Baixar PDF
+                    </button>
+                </div>
+            </form>
+            
         </div>
-    </form>
+    </div>
 </div>
+
+<script>
+    function definirDatasRapidas(dias) {
+        const hoje = new Date();
+        const dataPassada = new Date();
+        dataPassada.setDate(hoje.getDate() - dias);
+        
+        document.getElementById('input_data_fim').value = hoje.toISOString().split('T')[0];
+        document.getElementById('input_data_inicio').value = dataPassada.toISOString().split('T')[0];
+    }
+
+    function definirMesAtual() {
+        const hoje = new Date();
+        const primeiroDiaDoMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+        
+        // Ajuste de fuso horário local para evitar problemas de ISO string voltando 1 dia
+        const offset = hoje.getTimezoneOffset() * 60000;
+        const dataFimLocal = new Date(hoje.getTime() - offset);
+        const dataInicioLocal = new Date(primeiroDiaDoMes.getTime() - offset);
+        
+        document.getElementById('input_data_fim').value = dataFimLocal.toISOString().split('T')[0];
+        document.getElementById('input_data_inicio').value = dataInicioLocal.toISOString().split('T')[0];
+    }
+</script>
 {% endblock %}
