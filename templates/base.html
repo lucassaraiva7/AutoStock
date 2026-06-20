@@ -127,6 +127,12 @@
             background-color: var(--brand-accent-soft);
         }
 
+        /* Efeito hover especial e avermelhado para o link de Sair */
+        .sidebar-link.text-danger:hover {
+            color: var(--brand-danger) !important;
+            background-color: var(--brand-danger-soft) !important;
+        }
+
         /* Viewport do Conteúdo (Direita) com Suporte a Transição */
         .main-viewport {
             flex-grow: 1;
@@ -241,10 +247,16 @@
                 <a href="{% url 'emprestimo_dashboard' %}" class="sidebar-link">
                     <i data-lucide="refresh-cw" size="18"></i> Empréstimos
                 </a>
-
                 <a href="{% url 'gerar_relatorio' %}" class="sidebar-link">
                     <i data-lucide="file-text" size="18"></i> Relatórios
                 </a>
+
+                <form method="POST" action="{% url 'logout' %}" class="mt-auto w-100 m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-link text-danger border-0 bg-transparent w-100 text-start" style="cursor: pointer;">
+                        <i data-lucide="log-out" size="18"></i> Sair do Sistema
+                    </button>
+                </form>
             </div>
         </aside>
 
