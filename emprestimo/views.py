@@ -9,8 +9,6 @@ from django.http import HttpResponse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from datetime import date
 from xhtml2pdf import pisa 
-
-# Seus models
 from .models import Emprestimo, ItemEmprestimo
 from componente.models import Componente
 

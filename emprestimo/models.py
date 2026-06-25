@@ -19,7 +19,7 @@ class Emprestimo(models.Model):
             return True
         return False
 
-# Faltava esse modelo aqui embaixo:
+
 class ItemEmprestimo(models.Model):
     emprestimo = models.ForeignKey(Emprestimo, on_delete=models.CASCADE, related_name='itens')
     componente = models.ForeignKey(Componente, on_delete=models.CASCADE)

@@ -11,8 +11,6 @@ urlpatterns = [
     path('componentes/', include('componente.urls')),
     path('', DashboardHomeView.as_view(), name='dashboard_home'),
     path('emprestimos/', include('emprestimo.urls')),
-    
-    # Adicionando as rotas de autenticação do AutoStock
     path('login/', auth_views.LoginView.as_view(template_name='registration/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     

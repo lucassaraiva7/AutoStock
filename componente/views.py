@@ -1,6 +1,6 @@
 from django.urls import reverse_lazy
 from django.views.generic import ListView, CreateView
-from django.db.models import Q  # Importante para fazer a busca em múltiplos campos (OU)
+from django.db.models import Q  
 from .models import Componente
 from .forms import ComponenteForm
 from categoria.models import Categoria  # listar no select de filtros
@@ -12,10 +12,6 @@ class ComponenteListView(ListView):
     context_object_name = 'componentes'
 
     def get_queryset(self):
-        """
-        Este método filtra os componentes no banco de dados com base
-        nos parâmetros que vêm da URL.
-        """
         queryset = super().get_queryset()
         
         # Captura os valores enviados pelo formulário (via método GET)

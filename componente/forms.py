@@ -4,10 +4,8 @@ from .models import Componente
 class ComponenteForm(forms.ModelForm):
     class Meta:
         model = Componente
-        # Campos exigidos pelo diagrama
         fields = ['nome', 'categoria', 'descricao', 'quantidade', 'estoque_minimo', 'imagem']
-        
-        # Adicionando classes CSS para ficar bonito (ex: Bootstrap)
+       
         widgets = {
             'nome': forms.TextInput(attrs={'class': 'form-control'}),
             'categoria': forms.Select(attrs={'class': 'form-select'}),
